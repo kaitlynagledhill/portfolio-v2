@@ -10,14 +10,13 @@ import { PROJECTS, getProject } from "./components/projects";
 
 const aboutLines = [
   "I work at the intersection of design and",
-  "engineering. I build full-stack products",
-  "end to end, from data models and APIs to",
-  "the interfaces people actually use, and",
-  "I care about both how they perform and",
-  "how they feel. I’ve shipped e-commerce",
-  "platforms, enterprise tools, AI features,",
-  "and embedded firmware for startups,",
-  "agencies, and enterprise teams. I am",
+  "technology, exploring the possibilities",
+  "that open up when the two come together.",
+  "I work with businesses and individuals to",
+  "strengthen their presence and turn ideas",
+  "into something tangible, from shaping how",
+  "a brand shows up in the world to building",
+  "the digital tools that help it grow. I am",
   "interested in making things that feel",
   "distinctly their own in a world where so",
   "much is starting to look the same.",
@@ -75,6 +74,12 @@ export default function Home() {
   const workRef = useRef<HTMLElement>(null);
   const [activeProject, setActiveProject] = useState<string | null>(null);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  // Pauses the WebGL flowers while a project is open; resumes after the close animation finishes.
+  const [canvasPaused, setCanvasPaused] = useState(false);
+
+  useEffect(() => {
+    if (activeProject) setCanvasPaused(true);
+  }, [activeProject]);
 
   useEffect(() => {
     const section = aboutRef.current;
@@ -176,39 +181,39 @@ export default function Home() {
   const activeProjectData = getProject(activeProject);
 
   return (
-    <main className="portfolio">
-      <Navbar />
-      <div className="hero-transition">
-        <div className="hero-background">
-          <img
-            className="hero-artwork"
-            src="/images/rococo-hero.jpg"
-            alt=""
-            aria-hidden="true"
-          />
+      <main className="portfolio">
+        <Navbar />
+        <div className="hero-transition">
+          <div className="hero-background">
+            <img
+              className="hero-artwork"
+              src="/images/rococo-hero.jpg"
+              alt=""
+              aria-hidden="true"
+            />
 
-          <svg
-            className="aperture-overlay"
-            viewBox="0 0 1000 1000"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <mask
-                id="aperture-cutout"
-                maskUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width="1000"
-                height="1000"
-              >
-                <rect width="1000" height="1000" fill="white" />
+<svg
+  className="aperture-overlay"
+  viewBox="0 0 1000 1000"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <defs>
+    <mask
+      id="aperture-cutout"
+      maskUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width="1000"
+      height="1000"
+    >
+      <rect width="1000" height="1000" fill="white" />
 
-                <g className="aperture-peek">
-                  <path
-                    className="aperture-opening"
-                    fill="black"
-                    d="M500 25
+      <g className="aperture-peek">
+        <path
+          className="aperture-opening"
+          fill="black"
+          d="M500 25
           C550 28 585 55 625 85
           C675 115 700 155 735 195
           C780 240 805 295 815 355
@@ -224,10 +229,10 @@ export default function Home() {
           C214 230 237 148 287 93
           C322 53 390 30 445 30
           C470 27 485 25 500 25 Z"
-                  />
-                </g>
-              </mask>
-            </defs>
+                />
+              </g>
+            </mask>
+          </defs>
 
             <rect
               width="1000"
@@ -255,9 +260,10 @@ export default function Home() {
                 <span>DESIGNER</span>
               </span>
             </h1>
+            
           </div>
 
-          <DateStamp />
+          <DateStamp />          
 
           <p className="hero-description hero-description-desktop">
             <span className="hero-description-line">
@@ -267,10 +273,10 @@ export default function Home() {
               <span>designer based on the East Coast.</span>
             </span>
             <span className="hero-description-line">
-              <span>I build fast, thoughtful products from</span>
+              <span>Drawn to both thoughtful simplicity</span>
             </span>
             <span className="hero-description-line">
-              <span>the database to the details. I love</span>
+              <span>and creative experimentation. I love</span>
             </span>
             <span className="hero-description-line">
               <span>nature, history, and chihuahuas.</span>
@@ -280,9 +286,9 @@ export default function Home() {
           <p className="hero-description hero-description-mobile">
             I am a <span className="nowrap">full-stack</span> engineer and
             digital designer based on the{" "}
-            <span className="nowrap">East Coast.</span> I build fast, thoughtful
-            products from the database to the details. I love nature, history,
-            and chihuahuas.
+            <span className="nowrap">East Coast.</span> Drawn to both thoughtful
+            simplicity and creative experimentation. I love nature, history, and
+            chihuahuas.
           </p>
 
           <a href="#contact" className="hero-contact" aria-label="Contact me">
@@ -320,7 +326,7 @@ export default function Home() {
         </div>
 
         <div className="about-artwork">
-          <FlowerCanvas />
+          <FlowerCanvas paused={canvasPaused} />
         </div>
       </section>
 
@@ -357,19 +363,27 @@ export default function Home() {
         </section>
 
         {/* Project detail modal */}
-        <AnimatePresence>
+        <AnimatePresence onExitComplete={() => setCanvasPaused(false)}>
           {activeProject && (
             <motion.div
               className="project-modal-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{
-                opacity: 0,
-                transition: { duration: 0.2, ease: "easeOut" },
-              }}
+              exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeOut" } }}
               transition={{ duration: 0.4, ease: "easeInOut" }}
               onClick={() => setActiveProject(null)}
             >
+              {/* Kept outside the animated modal: a transform on a parent would
+                  make this position: fixed button move until the animation ends. */}
+              <button
+                type="button"
+                className="project-modal-close"
+                onClick={() => setActiveProject(null)}
+                aria-label="Close project details"
+              >
+                ×
+              </button>
+
               <motion.div
                 className="project-modal"
                 role="dialog"
@@ -377,26 +391,11 @@ export default function Home() {
                 aria-labelledby="project-modal-title"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{
-                  opacity: 0,
-                  y: 8,
-                  transition: { duration: 0.2, ease: "easeOut" },
-                }}
+                exit={{ opacity: 0, y: 8, transition: { duration: 0.2, ease: "easeOut" } }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(event) => event.stopPropagation()}
               >
-                <button
-                  type="button"
-                  className="project-modal-close"
-                  onClick={() => setActiveProject(null)}
-                  aria-label="Close project details"
-                >
-                  ×
-                </button>
-
-                {activeProjectData && (
-                  <ProjectDetail project={activeProjectData} />
-                )}
+                {activeProjectData && <ProjectDetail project={activeProjectData} />}
               </motion.div>
             </motion.div>
           )}
@@ -535,13 +534,13 @@ export default function Home() {
             </a>
 
             <a
-              className="nav-link"
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Resume
-            </a>
+            className="nav-link"
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Resume
+          </a>
 
             <a className="nav-link" href="mailto:kaitlynagledhill@gmail.com">
               Email
