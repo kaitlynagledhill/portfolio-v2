@@ -3,18 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import Navbar from "./components/Nav";
 import FlowerCanvas from "./components/FlowerCanvas";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import DateStamp from "./components/DateStamp";
+import ProjectDetail from "./components/ProjectDetail";
+import { PROJECTS, getProject } from "./components/projects";
 
 const aboutLines = [
   "I work at the intersection of design and",
-  "technology, exploring the possibilities",
-  "that open up when the two come together.",
-  "I work with businesses and individuals to",
-  "strengthen their presence and turn ideas",
-  "into something tangible, from shaping how",
-  "a brand shows up in the world to building",
-  "the digital tools that help it grow. I am",
+  "engineering. I build full-stack products",
+  "end to end, from data models and APIs to",
+  "the interfaces people actually use, and",
+  "I care about both how they perform and",
+  "how they feel. I’ve shipped e-commerce",
+  "platforms, enterprise tools, AI features,",
+  "and embedded firmware for startups,",
+  "agencies, and enterprise teams. I am",
   "interested in making things that feel",
   "distinctly their own in a world where so",
   "much is starting to look the same.",
@@ -170,40 +173,42 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeProject]);
 
-    return (
-      <main className="portfolio">
-        <Navbar />
-        <div className="hero-transition">
-          <div className="hero-background">
-            <img
-              className="hero-artwork"
-              src="/images/rococo-hero.jpg"
-              alt=""
-              aria-hidden="true"
-            />
+  const activeProjectData = getProject(activeProject);
 
-<svg
-  className="aperture-overlay"
-  viewBox="0 0 1000 1000"
-  preserveAspectRatio="none"
-  aria-hidden="true"
->
-  <defs>
-    <mask
-      id="aperture-cutout"
-      maskUnits="userSpaceOnUse"
-      x="0"
-      y="0"
-      width="1000"
-      height="1000"
-    >
-      <rect width="1000" height="1000" fill="white" />
+  return (
+    <main className="portfolio">
+      <Navbar />
+      <div className="hero-transition">
+        <div className="hero-background">
+          <img
+            className="hero-artwork"
+            src="/images/rococo-hero.jpg"
+            alt=""
+            aria-hidden="true"
+          />
 
-      <g className="aperture-peek">
-        <path
-          className="aperture-opening"
-          fill="black"
-          d="M500 25
+          <svg
+            className="aperture-overlay"
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <mask
+                id="aperture-cutout"
+                maskUnits="userSpaceOnUse"
+                x="0"
+                y="0"
+                width="1000"
+                height="1000"
+              >
+                <rect width="1000" height="1000" fill="white" />
+
+                <g className="aperture-peek">
+                  <path
+                    className="aperture-opening"
+                    fill="black"
+                    d="M500 25
           C550 28 585 55 625 85
           C675 115 700 155 735 195
           C780 240 805 295 815 355
@@ -219,10 +224,10 @@ export default function Home() {
           C214 230 237 148 287 93
           C322 53 390 30 445 30
           C470 27 485 25 500 25 Z"
-                />
-              </g>
-            </mask>
-          </defs>
+                  />
+                </g>
+              </mask>
+            </defs>
 
             <rect
               width="1000"
@@ -250,10 +255,9 @@ export default function Home() {
                 <span>DESIGNER</span>
               </span>
             </h1>
-            
           </div>
 
-          <DateStamp />          
+          <DateStamp />
 
           <p className="hero-description hero-description-desktop">
             <span className="hero-description-line">
@@ -263,10 +267,10 @@ export default function Home() {
               <span>designer based on the East Coast.</span>
             </span>
             <span className="hero-description-line">
-              <span>Drawn to both thoughtful simplicity</span>
+              <span>I build fast, thoughtful products from</span>
             </span>
             <span className="hero-description-line">
-              <span>and creative experimentation. I love</span>
+              <span>the database to the details. I love</span>
             </span>
             <span className="hero-description-line">
               <span>nature, history, and chihuahuas.</span>
@@ -276,9 +280,9 @@ export default function Home() {
           <p className="hero-description hero-description-mobile">
             I am a <span className="nowrap">full-stack</span> engineer and
             digital designer based on the{" "}
-            <span className="nowrap">East Coast.</span> Drawn to both thoughtful
-            simplicity and creative experimentation. I love nature, history, and
-            chihuahuas.
+            <span className="nowrap">East Coast.</span> I build fast, thoughtful
+            products from the database to the details. I love nature, history,
+            and chihuahuas.
           </p>
 
           <a href="#contact" className="hero-contact" aria-label="Contact me">
@@ -320,7 +324,7 @@ export default function Home() {
         </div>
       </section>
 
-      <LayoutGroup>
+      <>
         <section id="work" className="work-section" ref={workRef}>
           <div className="work-header">
             <h2 className="work-heading">
@@ -331,110 +335,24 @@ export default function Home() {
           </div>
 
           <div className="work-grid">
-            {/* 1. PILOT COLLECTIVE */}
-            <button
-              type="button"
-              className="work-card"
-              onClick={() => setActiveProject("pilot")}
-            >
-              <div className="work-preview">
-                <motion.img
-                  layoutId="project-image-pilot"
-                  src="/images/work/pilot-collective/cover.jpg"
-                  alt="Pilot Collective project"
-                />
-              </div>
-              <div className="work-card-info">
-                <div>
-                  <h3>Pilot Collective</h3>
-                  <p>Software Engineering &amp; Digital Design</p>
+            {PROJECTS.map((project) => (
+              <button
+                key={project.id}
+                type="button"
+                className="work-card"
+                onClick={() => setActiveProject(project.id)}
+              >
+                <div className="work-preview">
+                  <img src={project.cover.src} alt={project.cover.alt} />
                 </div>
-              </div>
-            </button>
-
-            {/* 2. BLUE CROSS BLUE SHIELD */}
-            <button
-              type="button"
-              className="work-card"
-              onClick={() => setActiveProject("bcbs")}
-            >
-              <div className="work-preview">
-                <motion.img
-                  layoutId="project-image-bcbs"
-                  src="/images/work/bcbs/cover.jpeg"
-                  alt="Blue Cross Blue Shield member portal"
-                />
-              </div>
-              <div className="work-card-info">
-                <div>
-                  <h3>BCBS of NC</h3>
-                  <p>Enterprise Software Development</p>
+                <div className="work-card-info">
+                  <div>
+                    <h3>{project.cardTitle ?? project.title}</h3>
+                    <p>{project.category}</p>
+                  </div>
                 </div>
-              </div>
-            </button>
-
-            {/* 2. SICK GIRL PODCAST */}
-            <button
-              type="button"
-              className="work-card"
-              onClick={() => setActiveProject("sick-girl")}
-            >
-              <div className="work-preview">
-                <motion.img
-                  layoutId="project-image-sick-girl"
-                  src="/images/work/sick-girl/cover.webp"
-                  alt="Sick Girl Podcast visual design"
-                />
-              </div>
-              <div className="work-card-info">
-                <div>
-                  <h3>Sick Girl Podcast</h3>
-                  <p>Podcast Design &amp; Digital Graphics</p>
-                </div>
-              </div>
-            </button>
-
-            {/* 3. STEVE'S CNC */}
-            <button
-              type="button"
-              className="work-card"
-              onClick={() => setActiveProject("cnc")}
-            >
-              <div className="work-preview">
-                <motion.img
-                  layoutId="project-image-cnc"
-                  src="/images/work/steves-cnc/cover.avif"
-                  alt="Steve's CNC project"
-                />
-              </div>
-              <div className="work-card-info">
-                <div>
-                  <h3>Steve's CNC</h3>
-                  <p>E-commerce &amp; Custom Software</p>
-                </div>
-              </div>
-            </button>
-
-            {/* 4. LEAVE A MESSAGE */}
-            <button
-              type="button"
-              className="work-card"
-              onClick={() => setActiveProject("message")}
-            >
-              <div className="work-preview">
-                <motion.img
-                  layoutId="project-image-message"
-                  src="/images/work/leave-a-message/cover.jpeg"
-                  alt="Leave a Message project"
-                />
-              </div>
-              <div className="work-card-info">
-                <div>
-                  <h3>Leave a Message</h3>
-                  <p>Embedded Systems &amp; Web Development</p>
-                </div>
-              </div>
-            </button>
+              </button>
+            ))}
           </div>
         </section>
 
@@ -445,7 +363,10 @@ export default function Home() {
               className="project-modal-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              exit={{
+                opacity: 0,
+                transition: { duration: 0.2, ease: "easeOut" },
+              }}
               transition={{ duration: 0.4, ease: "easeInOut" }}
               onClick={() => setActiveProject(null)}
             >
@@ -456,7 +377,11 @@ export default function Home() {
                 aria-labelledby="project-modal-title"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
+                exit={{
+                  opacity: 0,
+                  y: 8,
+                  transition: { duration: 0.2, ease: "easeOut" },
+                }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 onClick={(event) => event.stopPropagation()}
               >
@@ -469,305 +394,14 @@ export default function Home() {
                   ×
                 </button>
 
-                {activeProject === "pilot" && (
-                  <div className="project-detail">
-                    <div className="project-detail-content">
-                      <div className="project-detail-copy">
-                        <p className="project-modal-category">
-                          Talent Partnerships Agency
-                        </p>
-
-                        <h2 id="project-modal-title">Pilot Collective</h2>
-
-                        <div className="project-modal-description">
-                          <h3>Overview</h3>
-                          <p>
-                          Pilot Collective is a talent partnerships agency working at the intersection of entertainment, sports, and culture. Its work brings together talent, brands, and organizations to create partnerships and experiences with cultural reach. The website was designed to bring the agency's work, people, and partnerships together in a cohesive digital experience, with a visual identity that feels as considered as the work itself.
-                          </p>
-
-                          <h3>My Role</h3>
-                          <p>
-                          I led the design and development of a custom, multi-page website, translating Pilot Collective's brand into a fully realized digital experience. Built with Next.js, React, and TypeScript, the site features a responsive layout, reusable components, and integrated video and image content throughout. I owned the project from initial design decisions and front-end development through content integration, testing, and deployment.
-                          </p>
-
-                          <div className="project-modal-tech">
-                            {[
-                              "Next.js",
-                              "React",
-                              "TypeScript",
-                              "Tailwind CSS",
-                              "Vercel",
-                            ].map((item) => (
-                              <span key={item}>{item}</span>
-                            ))}
-                          </div>
-
-                          <a
-                            className="project-modal-link"
-                            href="https://pilot-collective.com"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Visit website
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeProject === "cnc" && (
-                  <div className="project-detail">
-                    <div className="project-detail-content">
-                      <div className="project-detail-copy">
-                        <p className="project-modal-category">
-                          E-commerce &amp; Custom Software
-                        </p>
-
-                        <h2 id="project-modal-title">Steve's CNC</h2>
-
-                        <div className="project-modal-description">
-                          <h3>Overview</h3>
-                          <p>
-                            Steve's CNC is a custom woodworking business in
-                            Verdi, Nevada. I built a full-stack platform that
-                            brings its catalog of more than 1,000 designs
-                            online, giving customers a way to browse options,
-                            request customizations, and start orders directly
-                            through the website.
-                          </p>
-
-                          <h3>My Role</h3>
-                          <p>
-                            I designed and developed the platform from the
-                            ground up, including an interactive catalog with
-                            search, category filtering, saved designs, and
-                            custom quote requests. I also built the order
-                            management workflow, allowing the owner to review
-                            requests, send quotes, and track projects through
-                            production and fulfillment. Stripe handles deposit
-                            payments, while Resend manages transactional emails.
-                          </p>
-
-                          <div className="project-modal-tech">
-                            {[
-                              "Next.js",
-                              "React",
-                              "TypeScript",
-                              "PostgreSQL",
-                              "Prisma",
-                              "Stripe",
-                              "Resend",
-                            ].map((item) => (
-                              <span key={item}>{item}</span>
-                            ))}
-                          </div>
-                          <div className="project-modal-status">
-                            WEBSITE LAUNCHING SOON
-                          </div>                        
-                          </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeProject === "message" && (
-                  <div className="project-detail">
-                    <div className="project-detail-content">
-                      <div className="project-detail-copy">
-                        <p className="project-modal-category">
-                          Embedded Systems &amp; Web Development
-                        </p>
-
-                        <h2 id="project-modal-title">Leave a Message</h2>
-
-                        <div className="project-modal-description">
-                          <h3>Overview</h3>
-                          <p>
-                            Leave a Message is an audio guestbook rental service
-                            built around a vintage rotary phone. Guests pick up
-                            the handset, hear a prerecorded greeting, and leave
-                            personal voice recordings that become a keepsake
-                            couples and hosts can revisit long after their event.
-                          </p>
-
-                          <h3>My Role</h3>
-                          <p>
-                            I designed and developed the phone's embedded
-                            firmware in C using a Teensy microcontroller,
-                            implementing handset detection, greeting playback,
-                            audio recording, and file management. I also
-                            designed and built the accompanying rental website,
-                            creating a digital home for the business and an
-                            inquiry flow for prospective clients.
-                          </p>
-
-                          <div className="project-modal-tech">
-                            {[
-                              "C",
-                              "Teensy",
-                              "Embedded Systems",
-                              "Next.js",
-                              "React",
-                              "TypeScript",
-                              "CSS",
-                            ].map((item) => (
-                              <span key={item}>{item}</span>
-                            ))}
-                          </div>
-
-                          <a
-                            className="project-modal-link"
-                            href="https://leaveamessageevents.com"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Visit website
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeProject === "sick-girl" && (
-                <div className="project-detail">
-                  <div className="project-detail-content">
-                    <div className="project-detail-copy">
-                      <p className="project-modal-category">
-                        Podcast Design &amp; Digital Experience
-                      </p>
-
-                      <h2 id="project-modal-title">Sick Girl Podcast</h2>
-
-                      <div className="project-modal-description">
-                        <h3>Overview</h3>
-                        <p>
-                          Sick Girl is a podcast hosted by Ashley Singleton,
-                          exploring chronic illness, mental health, and the
-                          realities of everyday life. The visual direction
-                          brings a bold, editorial feel to the podcast, balancing
-                          the subject matter with a style that feels personal,
-                          expressive, and approachable.
-                        </p>
-
-                        <h3>My Role</h3>
-                        <p>
-                          I worked directly with Ashley to develop the podcast's
-                          visual direction and create a cohesive set of digital
-                          assets. I designed the podcast artwork, custom video
-                          backgrounds, YouTube channel graphics, and a reusable
-                          thumbnail template. I also prepared platform-specific
-                          artwork and promotional graphics, refining the designs
-                          with Ashley throughout the process.
-                        </p>
-
-                        <div className="project-modal-tech">
-                          {["Adobe Photoshop"].map(
-                            (item) => (
-                              <span key={item}>{item}</span>
-                            )
-                          )}
-                        </div>
-
-                      <div className="project-modal-links">
-                        <a
-                          className="project-modal-link"
-                          href="https://www.youtube.com/@Sickgirl.ashley"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Watch on YouTube
-                        </a>
-
-                        <a
-                          className="project-modal-link"
-                          href="https://podcasts.apple.com/us/podcast/sick-girl/id1824994686"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Listen on Apple Podcasts
-                        </a>
-                      </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-                {activeProject === "bcbs" && (
-                  <div className="project-detail">
-                    <div className="project-detail-content">
-                      <div className="project-detail-copy">
-                        <p className="project-modal-category">
-                          Enterprise Software Development
-                        </p>
-
-                        <h2 id="project-modal-title">
-                          Blue Cross Blue Shield of NC
-                        </h2>
-
-                        <div className="project-modal-description">
-                          <h3>Overview</h3>
-                          <p>
-                            During a semester-long software development
-                            internship with Blue Cross and Blue Shield of North
-                            Carolina, I worked with a team to redesign and
-                            modernize its member maintenance portal. We
-                            developed a full-stack system for managing member
-                            records, building a new interface with Nuxt and
-                            connecting it to a Quarkus backend through secure
-                            APIs.
-                          </p>
-
-                          <h3>My Role</h3>
-                          <p>
-                            I created the visual blueprint for the portal,
-                            establishing the styling and design across all of
-                            its pages. I also worked on the backend, wiring the
-                            frontend to the Quarkus services and developing the
-                            functionality needed to manage member records.
-                          </p>
-                          <p>
-                            A major part of my work was developing an AI-powered
-                            support agent for the portal, a capability it hadn't
-                            previously offered. I built the agent and its custom
-                            business logic to help members navigate the portal
-                            and understand their options. The agent has since
-                            been integrated into the live member maintenance
-                            portal.
-                          </p>
-
-                          <div className="project-modal-tech">
-                            {[
-                              "Nuxt",
-                              "Quarkus",
-                              "Java",
-                              "GraphQL",
-                              "PostgreSQL",
-                              "Groq API",
-                            ].map((item) => (
-                              <span key={item}>{item}</span>
-                            ))}
-                          </div>
-                          <a
-                            className="project-modal-link"
-                            href="https://www.bluecrossnc.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            Visit website
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                {activeProjectData && (
+                  <ProjectDetail project={activeProjectData} />
                 )}
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
-      </LayoutGroup>
+      </>
 
       <section id="contact" className="contact-section" ref={contactRef}>
         <div className="contact-background" aria-hidden="true">
@@ -901,13 +535,13 @@ export default function Home() {
             </a>
 
             <a
-            className="nav-link"
-            href="/resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Resume
-          </a>
+              className="nav-link"
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Resume
+            </a>
 
             <a className="nav-link" href="mailto:kaitlynagledhill@gmail.com">
               Email
